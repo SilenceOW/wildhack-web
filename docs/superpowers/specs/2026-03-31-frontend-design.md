@@ -50,8 +50,8 @@ Collapsible sidebar — по умолчанию свёрнут (64px, иконк
 - Active item: `rgba(255,255,255,0.15)` background, border-radius 10px
 - Badge для алертов на Dashboard иконке
 - Tooltip на иконках в свёрнутом состоянии
-- Иконки навигации: 📊 Дашборд, 📈 Отклонения, 🏭 Склады, 🚚 Заявки
-- ⚙️ Настройки внизу (отделены divider)
+- Иконки навигации (Phosphor duotone): ChartBar Дашборд, ChartLineUp Отклонения, Warehouse Склады, Truck Заявки
+- GearSix Настройки внизу (отделены divider)
 
 ### TopBar
 - Заголовок страницы (16px, font-weight 600)
@@ -241,3 +241,4 @@ frontend/src/
 - **Charts:** Recharts (уже установлен)
 - **Styling:** Tailwind CSS v4 + CSS custom properties для WB палитры
 - **No shadcn:** для MVP пишем компоненты вручную на Tailwind — быстрее, чем настраивать shadcn под WB тему
+- **Icons:** Phosphor Icons (`@phosphor-icons/react`) — duotone стиль, основной + полупрозрачный fill под WB-тему
