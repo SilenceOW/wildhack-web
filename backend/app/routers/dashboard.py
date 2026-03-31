@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta
+
 from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -31,12 +33,17 @@ async def overview(db: AsyncSession = Depends(get_db)):
     summaries = []
     alerts = 0
 
+    now = datetime.utcnow()
+    horizon_end = now + timedelta(hours=settings.planning_horizon_hours)
+
     for wh in warehouses:
         predicted = (
             await db.execute(
                 select(func.sum(TransportRequest.vehicle_count)).where(
                     TransportRequest.warehouse_id == wh.id,
                     TransportRequest.status == RequestStatus.auto_created,
+                    TransportRequest.time_slot_start >= now,
+                    TransportRequest.time_slot_start <= horizon_end,
                 )
             )
         ).scalar_one_or_none() or 0
@@ -46,6 +53,8 @@ async def overview(db: AsyncSession = Depends(get_db)):
                 select(func.sum(TransportRequest.vehicle_count)).where(
                     TransportRequest.warehouse_id == wh.id,
                     TransportRequest.status == RequestStatus.confirmed,
+                    TransportRequest.time_slot_start >= now,
+                    TransportRequest.time_slot_start <= horizon_end,
                 )
             )
         ).scalar_one_or_none() or 0
