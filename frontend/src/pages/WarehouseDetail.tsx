@@ -130,12 +130,12 @@ export default function WarehouseDetail() {
           />
           <StatCard label="Доков" value={warehouse.dock_count} delay={50} />
           <StatCard
-            label="Нужно машин"
+            label="Рекомендовано"
             value={warehouse.predicted_vehicles}
             delay={100}
           />
           <StatCard
-            label="Дефицит машин"
+            label="Ожидает подтверждения"
             value={warehouse.deficit}
             alert={warehouse.deficit > 0}
             delay={150}

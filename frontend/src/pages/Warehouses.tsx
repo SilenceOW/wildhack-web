@@ -31,7 +31,7 @@ export default function Warehouses() {
     },
     {
       key: "predicted_vehicles_needed",
-      header: "Нужно машин",
+      header: "Рекомендовано",
       render: (w: WarehouseSummary) => w.predicted_vehicles_needed,
       sortable: true,
     },
@@ -43,7 +43,7 @@ export default function Warehouses() {
     },
     {
       key: "deficit",
-      header: "Дефицит",
+      header: "Ожидает",
       render: (w: WarehouseSummary) => (
         <span
           className={`font-semibold ${w.deficit > 0 ? "text-wb-red" : "text-wb-green"}`}
