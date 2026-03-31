@@ -43,6 +43,24 @@ async def get_warehouse(warehouse_id: uuid.UUID, db: AsyncSession = Depends(get_
         )
     ).scalar_one()
 
+    predicted = (
+        await db.execute(
+            select(func.coalesce(func.sum(TransportRequest.vehicle_count), 0)).where(
+                TransportRequest.warehouse_id == warehouse_id,
+                TransportRequest.status == RequestStatus.auto_created,
+            )
+        )
+    ).scalar_one()
+
+    confirmed = (
+        await db.execute(
+            select(func.coalesce(func.sum(TransportRequest.vehicle_count), 0)).where(
+                TransportRequest.warehouse_id == warehouse_id,
+                TransportRequest.status == RequestStatus.confirmed,
+            )
+        )
+    ).scalar_one()
+
     return WarehouseDetail(
         id=wh.id,
         name=wh.name,
@@ -52,6 +70,9 @@ async def get_warehouse(warehouse_id: uuid.UUID, db: AsyncSession = Depends(get_
         dock_count=dock_count,
         active_requests=active_requests,
         load_percent=round(wh.current_load / wh.capacity * 100, 1) if wh.capacity > 0 else 0,
+        predicted_vehicles=predicted,
+        confirmed_vehicles=confirmed,
+        deficit=max(0, predicted - confirmed),
     )
 
 

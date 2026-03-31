@@ -18,3 +18,6 @@ class WarehouseDetail(WarehouseOut):
     dock_count: int
     active_requests: int
     load_percent: float
+    predicted_vehicles: int
+    confirmed_vehicles: int
+    deficit: int

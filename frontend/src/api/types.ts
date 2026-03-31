@@ -10,6 +10,9 @@ export interface WarehouseDetail extends Warehouse {
   dock_count: number;
   active_requests: number;
   load_percent: number;
+  predicted_vehicles: number;
+  confirmed_vehicles: number;
+  deficit: number;
 }
 
 export interface Dock {
