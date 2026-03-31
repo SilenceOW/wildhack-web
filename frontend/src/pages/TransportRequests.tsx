@@ -114,7 +114,17 @@ export default function TransportRequests() {
         ) : (
           <DataTable
             columns={columns}
-            data={requests ?? []}
+            data={
+              [...(requests ?? [])].sort((a, b) => {
+                const timeCmp = a.time_slot_start.localeCompare(b.time_slot_start);
+                if (timeCmp !== 0) return timeCmp;
+                const nameA = warehouseMap[a.warehouse_id] ?? "";
+                const nameB = warehouseMap[b.warehouse_id] ?? "";
+                const numA = parseInt(nameA.replace(/\D/g, "")) || 0;
+                const numB = parseInt(nameB.replace(/\D/g, "")) || 0;
+                return numA - numB;
+              })
+            }
             keyExtractor={(r) => r.id}
             onRowClick={(r) => navigate(`/requests/${r.id}`)}
           />

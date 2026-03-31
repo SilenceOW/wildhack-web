@@ -67,7 +67,13 @@ export default function Warehouses() {
         ) : (
           <DataTable
             columns={columns}
-            data={overview?.warehouses ?? []}
+            data={
+              [...(overview?.warehouses ?? [])].sort((a, b) => {
+                const numA = parseInt(a.warehouse_name.replace(/\D/g, "")) || 0;
+                const numB = parseInt(b.warehouse_name.replace(/\D/g, "")) || 0;
+                return numA - numB;
+              })
+            }
             keyExtractor={(w) => w.warehouse_id}
             onRowClick={(w) => navigate(`/warehouses/${w.warehouse_id}`)}
           />
