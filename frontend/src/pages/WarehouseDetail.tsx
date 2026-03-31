@@ -4,7 +4,6 @@ import { ArrowLeft, Plus } from "@phosphor-icons/react";
 import TopBar from "../components/layout/TopBar";
 import StatCard from "../components/ui/StatCard";
 import StatusBadge from "../components/ui/StatusBadge";
-import CapacityBar from "../components/ui/CapacityBar";
 import DataTable from "../components/ui/DataTable";
 import { useWarehouseDetail, useWarehouseDocks } from "../hooks/useWarehouses";
 import { useTransportRequests } from "../hooks/useTransportRequests";
@@ -123,20 +122,13 @@ export default function WarehouseDetail() {
           Назад
         </button>
 
-        <div className="mb-6">
-          <div className="text-sm text-text-secondary mb-2">
-            Интенсивность отгрузок
-          </div>
-          <CapacityBar percent={warehouse.load_percent} />
-        </div>
-
         <div className="grid grid-cols-4 gap-4 mb-6">
-          <StatCard label="Доков" value={warehouse.dock_count} delay={0} />
           <StatCard
-            label="Активных заявок"
-            value={warehouse.active_requests}
-            delay={50}
+            label="Отгружено за 2ч"
+            value={warehouse.current_load}
+            delay={0}
           />
+          <StatCard label="Доков" value={warehouse.dock_count} delay={50} />
           <StatCard
             label="Нужно машин"
             value={warehouse.predicted_vehicles}

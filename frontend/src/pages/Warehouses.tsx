@@ -1,7 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import TopBar from "../components/layout/TopBar";
 import DataTable from "../components/ui/DataTable";
-import CapacityBar from "../components/ui/CapacityBar";
 import AlertIndicator from "../components/ui/AlertIndicator";
 import { useDashboardOverview } from "../hooks/useDashboard";
 import type { WarehouseSummary } from "../api/types";
@@ -23,12 +22,10 @@ export default function Warehouses() {
       sortable: true,
     },
     {
-      key: "load_percent",
-      header: "Загрузка",
+      key: "current_load",
+      header: "Отгружено за 2ч",
       render: (w: WarehouseSummary) => (
-        <div className="w-32">
-          <CapacityBar percent={w.load_percent} />
-        </div>
+        <span>{w.current_load.toLocaleString("ru-RU")}</span>
       ),
       sortable: true,
     },
