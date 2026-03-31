@@ -68,10 +68,9 @@ export default function DataTable<T>({
             <tr
               key={keyExtractor(row)}
               onClick={() => onRowClick?.(row)}
-              className={`border-b border-border/50 last:border-0 animate-fade-in transition-colors ${
+              className={`border-b border-border/50 last:border-0 transition-colors ${
                 onRowClick ? "cursor-pointer hover:bg-wb-purple-light" : ""
               }`}
-              style={{ animationDelay: `${i * 30}ms` }}
             >
               {columns.map((col) => (
                 <td key={col.key} className="px-4 py-3 text-sm text-text-primary">
