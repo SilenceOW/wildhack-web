@@ -4,6 +4,8 @@ from typing import Optional
 
 from pydantic import BaseModel
 
+from app.models.transport_request import RequestStatus
+
 
 class TransportRequestOut(BaseModel):
     id: uuid.UUID
@@ -31,4 +33,4 @@ class TransportRequestCreate(BaseModel):
 class TransportRequestUpdate(BaseModel):
     dock_id: Optional[uuid.UUID] = None
     vehicle_count: Optional[int] = None
-    status: Optional[str] = None
+    status: Optional[RequestStatus] = None

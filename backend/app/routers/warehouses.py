@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.database import get_db
-from app.models import Dock, DockSchedule, TransportRequest, Warehouse, RequestStatus
+from app.models import Dock, TransportRequest, Warehouse, RequestStatus
 from app.schemas.dock import DockOut
 from app.schemas.warehouse import WarehouseDetail, WarehouseOut
 

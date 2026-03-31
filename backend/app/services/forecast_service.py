@@ -1,7 +1,7 @@
 import logging
 import os
 import pickle
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import numpy as np
 from sqlalchemy import select
@@ -30,13 +30,13 @@ def load_model():
 
 def predict_stub(route_id: int, timestamp: datetime) -> float:
     """Deterministic stub: returns a pseudo-random volume based on route_id and hour."""
-    np.random.seed(route_id + timestamp.hour)
-    return float(max(0, np.random.normal(loc=50, scale=30)))
+    rng = np.random.default_rng(route_id + timestamp.hour)
+    return float(max(0, rng.normal(loc=50, scale=30)))
 
 
 async def run_forecast(session: AsyncSession) -> list[Forecast]:
     """Run forecast for all routes at the upcoming time slots."""
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     horizon = settings.planning_horizon_hours
 
     routes = (await session.execute(select(Route))).scalars().all()
