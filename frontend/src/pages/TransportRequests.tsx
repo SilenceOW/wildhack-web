@@ -127,6 +127,7 @@ export default function TransportRequests() {
             }
             keyExtractor={(r) => r.id}
             onRowClick={(r) => navigate(`/requests/${r.id}`)}
+            pageSize={20}
           />
         )}
       </div>

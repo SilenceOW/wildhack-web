@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 
 interface Column<T> {
   key: string;
@@ -12,6 +13,7 @@ interface DataTableProps<T> {
   data: T[];
   onRowClick?: (row: T) => void;
   keyExtractor: (row: T) => string;
+  pageSize?: number;
 }
 
 export default function DataTable<T>({
@@ -19,9 +21,11 @@ export default function DataTable<T>({
   data,
   onRowClick,
   keyExtractor,
+  pageSize,
 }: DataTableProps<T>) {
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortAsc, setSortAsc] = useState(true);
+  const [page, setPage] = useState(0);
 
   const handleSort = (key: string) => {
     if (sortKey === key) {
@@ -30,6 +34,7 @@ export default function DataTable<T>({
       setSortKey(key);
       setSortAsc(true);
     }
+    setPage(0);
   };
 
   const sorted = sortKey
@@ -41,6 +46,11 @@ export default function DataTable<T>({
         return sortAsc ? cmp : -cmp;
       })
     : data;
+
+  const totalPages = pageSize ? Math.ceil(sorted.length / pageSize) : 1;
+  const paged = pageSize
+    ? sorted.slice(page * pageSize, (page + 1) * pageSize)
+    : sorted;
 
   return (
     <div className="bg-bg-card rounded-xl border border-border card-shadow overflow-hidden">
@@ -64,7 +74,7 @@ export default function DataTable<T>({
           </tr>
         </thead>
         <tbody>
-          {sorted.map((row, i) => (
+          {paged.map((row) => (
             <tr
               key={keyExtractor(row)}
               onClick={() => onRowClick?.(row)}
@@ -79,7 +89,7 @@ export default function DataTable<T>({
               ))}
             </tr>
           ))}
-          {sorted.length === 0 && (
+          {paged.length === 0 && (
             <tr>
               <td
                 colSpan={columns.length}
@@ -91,6 +101,46 @@ export default function DataTable<T>({
           )}
         </tbody>
       </table>
+
+      {pageSize && totalPages > 1 && (
+        <div className="flex items-center justify-between px-4 py-3 border-t border-border">
+          <span className="text-xs text-text-secondary">
+            {page * pageSize + 1}–{Math.min((page + 1) * pageSize, sorted.length)} из {sorted.length}
+          </span>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => setPage((p) => Math.max(0, p - 1))}
+              disabled={page === 0}
+              className="p-1.5 rounded-lg hover:bg-wb-purple-light text-text-secondary hover:text-wb-purple transition-colors disabled:opacity-30 disabled:hover:bg-transparent"
+            >
+              <CaretLeft size={16} weight="bold" />
+            </button>
+            {Array.from({ length: totalPages }, (_, i) => (
+              <button
+                key={i}
+                onClick={() => setPage(i)}
+                className={`w-7 h-7 rounded-lg text-xs font-medium transition-colors ${
+                  i === page
+                    ? "bg-wb-purple text-white"
+                    : "text-text-secondary hover:bg-wb-purple-light hover:text-wb-purple"
+                }`}
+              >
+                {i + 1}
+              </button>
+            )).slice(
+              Math.max(0, page - 2),
+              Math.min(totalPages, page + 3)
+            )}
+            <button
+              onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+              disabled={page === totalPages - 1}
+              className="p-1.5 rounded-lg hover:bg-wb-purple-light text-text-secondary hover:text-wb-purple transition-colors disabled:opacity-30 disabled:hover:bg-transparent"
+            >
+              <CaretRight size={16} weight="bold" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
