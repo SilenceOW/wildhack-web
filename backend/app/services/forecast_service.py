@@ -24,7 +24,7 @@ def load_model():
             _model = pickle.load(f)
         logger.info("ML model loaded from %s", MODEL_PATH)
     else:
-        logger.warning("No ML model found at %s — using stub predictions", MODEL_PATH)
+        logger.warning("No ML model found at %s - using stub predictions", MODEL_PATH)
         _model = None
 
 
@@ -36,14 +36,14 @@ def predict_stub(route_id: int, timestamp: datetime) -> float:
 
 async def run_forecast(session: AsyncSession) -> list[Forecast]:
     """Run forecast for all routes at the upcoming time slots."""
-    now = datetime.now(timezone.utc)
+    now = datetime.utcnow()  # naive UTC — matches TIMESTAMP WITHOUT TIME ZONE in DB
     horizon = settings.planning_horizon_hours
 
     routes = (await session.execute(select(Route))).scalars().all()
 
     forecasts = []
     for route in routes:
-        for h in range(0, horizon * 2):  # every 30 min within horizon
+        for h in range(0, horizon * 2):
             ts = now + timedelta(minutes=30 * h)
 
             if _model is not None:
