@@ -17,15 +17,15 @@ interface Props {
 export default function WarehouseBarChart({ data, onBarClick }: Props) {
   const chartData = data.map((w) => ({
     name: w.warehouse_name.replace("Склад ", ""),
-    load: w.load_percent,
+    vehicles: w.predicted_vehicles_needed,
     id: w.warehouse_id,
-    overflow: w.is_overflow_risk,
+    hasAlert: w.is_deficit_alert || w.is_overflow_risk,
   }));
 
   return (
     <div className="bg-bg-card rounded-xl border border-border card-shadow p-4">
       <div className="text-[11px] text-text-secondary mb-3">
-        Загрузка складов
+        Необходимо машин по складам
       </div>
       <ResponsiveContainer width="100%" height={220}>
         <BarChart data={chartData}>
@@ -39,21 +39,20 @@ export default function WarehouseBarChart({ data, onBarClick }: Props) {
             tick={{ fontSize: 10, fill: "#999" }}
             axisLine={false}
             tickLine={false}
-            domain={[0, 100]}
-            unit="%"
           />
           <Tooltip
             contentStyle={{
               background: "#1A1A2E",
               border: "none",
               borderRadius: 8,
-              color: "#fff",
               fontSize: 12,
             }}
-            formatter={(value) => [`${Number(value).toFixed(1)}%`, "Загрузка"]}
+            itemStyle={{ color: "#fff" }}
+            labelStyle={{ color: "#999" }}
+            formatter={(value) => [value, "Машин"]}
           />
           <Bar
-            dataKey="load"
+            dataKey="vehicles"
             radius={[4, 4, 0, 0]}
             cursor="pointer"
             onClick={(entry) => onBarClick?.(entry.id as string)}
@@ -61,7 +60,7 @@ export default function WarehouseBarChart({ data, onBarClick }: Props) {
             {chartData.map((entry, i) => (
               <Cell
                 key={i}
-                fill={entry.overflow ? "#E53935" : "#8B5FBF"}
+                fill={entry.hasAlert ? "#E53935" : "#8B5FBF"}
               />
             ))}
           </Bar>

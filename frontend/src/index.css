@@ -59,6 +59,7 @@
 
 .animate-fade-in {
   animation: fadeIn 0.3s ease-out forwards;
+  opacity: 0;
 }
 
 .animate-pulse-dot {
