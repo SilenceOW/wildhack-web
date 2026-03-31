@@ -50,13 +50,13 @@ export default function WarehouseBarChart({ data, onBarClick }: Props) {
               color: "#fff",
               fontSize: 12,
             }}
-            formatter={(value: number) => [`${value.toFixed(1)}%`, "Загрузка"]}
+            formatter={(value) => [`${Number(value).toFixed(1)}%`, "Загрузка"]}
           />
           <Bar
             dataKey="load"
             radius={[4, 4, 0, 0]}
             cursor="pointer"
-            onClick={(entry) => onBarClick?.(entry.id)}
+            onClick={(entry) => onBarClick?.(entry.id as string)}
           >
             {chartData.map((entry, i) => (
               <Cell
