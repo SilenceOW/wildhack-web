@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.models import TransportRequest, RequestStatus, RequestAuthor
+from app.services.transport_planner import find_free_dock
 from app.schemas.transport_request import (
     TransportRequestCreate,
     TransportRequestOut,
@@ -65,6 +66,10 @@ async def create_request(
         author=RequestAuthor.manual,
     )
     db.add(req)
+    if req.dock_id is None:
+        dock_id = await find_free_dock(db, req.warehouse_id, req.time_slot_start, req.time_slot_end)
+        if dock_id:
+            req.dock_id = dock_id
     await db.commit()
     await db.refresh(req)
     return req

@@ -7,7 +7,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from app.config import settings
 from app.database import async_session
 from app.services.forecast_service import run_forecast
-from app.services.transport_planner import build_requests
+from app.services.transport_planner import build_requests, find_free_dock
 from app.models import (
     Forecast,
     RequestAuthor,
@@ -82,6 +82,15 @@ async def forecast_and_plan_cycle():
                     author=RequestAuthor.system,
                 )
                 session.add(req)
+                if req.dock_id is None:
+                    dock_id = await find_free_dock(
+                        session,
+                        req.warehouse_id,
+                        req.time_slot_start,
+                        req.time_slot_end,
+                    )
+                    if dock_id:
+                        req.dock_id = dock_id
                 created_count += 1
 
         # Fix 4: Recalculate current_load for each warehouse based on shipment_facts
