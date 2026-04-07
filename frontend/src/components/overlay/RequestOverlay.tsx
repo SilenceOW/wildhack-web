@@ -97,23 +97,25 @@ export default function RequestOverlay({ id, onClose }: Props) {
               <Cell title="О заявке" subtitle={`${sourceLabel(req.source)}, ${fmtTime(req.created_at)}`} />
             </div>
 
-            <div className="grid grid-cols-[1.5fr_1fr] gap-3 mb-3">
-              <div className="bg-surface rounded-2xl p-5">
-                <div className="text-base font-semibold text-on-surface">Рекомендации</div>
-                {req.recommended_vehicles && req.recommended_dock ? (
-                  <p className="text-sm text-on-surface mt-2">
-                    Заказать {req.recommended_vehicles} машин(у) в {req.recommended_dock.name} в слот{" "}
-                    {fmtSlot(req.recommended_slot_start ?? req.time_slot_start, req.time_slot_end)}
-                  </p>
-                ) : (
-                  <p className="text-sm text-on-surface-secondary mt-2">Нет рекомендации</p>
-                )}
-                {req.recommendation_reason && (
-                  <p className="text-sm text-on-surface-secondary mt-2">
-                    Причина рекомендации: {req.recommendation_reason}
-                  </p>
-                )}
-              </div>
+            <div className={`grid ${req.confirmation_status === "rejected" ? "grid-cols-1" : "grid-cols-[1.5fr_1fr]"} gap-3 mb-3`}>
+              {req.confirmation_status !== "rejected" && (
+                <div className="bg-surface rounded-2xl p-5">
+                  <div className="text-base font-semibold text-on-surface">Рекомендации</div>
+                  {req.recommended_vehicles && req.recommended_dock ? (
+                    <p className="text-sm text-on-surface mt-2">
+                      Заказать {req.recommended_vehicles} машин(у) в {req.recommended_dock.name} в слот{" "}
+                      {fmtSlot(req.recommended_slot_start ?? req.time_slot_start, req.time_slot_end)}
+                    </p>
+                  ) : (
+                    <p className="text-sm text-on-surface-secondary mt-2">Нет рекомендации</p>
+                  )}
+                  {req.recommendation_reason && (
+                    <p className="text-sm text-on-surface-secondary mt-2">
+                      Причина рекомендации: {req.recommendation_reason}
+                    </p>
+                  )}
+                </div>
+              )}
 
               <div className="bg-surface rounded-2xl p-5 grid grid-cols-2 gap-y-3 gap-x-4">
                 <Field label="Склад" value={req.warehouse.name} />
@@ -126,7 +128,8 @@ export default function RequestOverlay({ id, onClose }: Props) {
                     min={0}
                     value={vehicleCount}
                     onChange={(e) => setVehicleCount(e.target.value === "" ? "" : Number(e.target.value))}
-                    className="w-full bg-surface-container rounded-md px-2 py-1 text-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary"
+                    disabled={req.confirmation_status === "rejected"}
+                    className="w-full bg-surface-container rounded-md px-2 py-1 text-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
                   />
                 </div>
               </div>
@@ -143,20 +146,22 @@ export default function RequestOverlay({ id, onClose }: Props) {
               </ul>
             </div>
 
-            <div className="flex gap-3 justify-end">
-              <button
-                onClick={handleReject}
-                className="px-4 py-2 border border-on-surface text-on-surface rounded-[10px] text-sm font-medium hover:bg-surface-hover transition-colors"
-              >
-                Отклонить
-              </button>
-              <button
-                onClick={handleConfirm}
-                className="px-4 py-2 bg-primary text-on-primary rounded-[10px] text-sm font-medium hover:opacity-90 transition-opacity"
-              >
-                Подтвердить
-              </button>
-            </div>
+            {req.confirmation_status !== "rejected" && req.confirmation_status !== "confirmed" && (
+              <div className="flex gap-3 justify-end">
+                <button
+                  onClick={handleReject}
+                  className="px-4 py-2 border border-on-surface text-on-surface rounded-[10px] text-sm font-medium hover:bg-surface-hover transition-colors"
+                >
+                  Отклонить
+                </button>
+                <button
+                  onClick={handleConfirm}
+                  className="px-4 py-2 bg-primary text-on-primary rounded-[10px] text-sm font-medium hover:opacity-90 transition-opacity"
+                >
+                  Подтвердить
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>

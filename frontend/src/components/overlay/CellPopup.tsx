@@ -77,7 +77,7 @@ export default function CellPopup({ requestId, cellState, position, onClose, onO
           <div className="text-sm text-on-surface mb-3">
             {req.vehicle_count} {pluralVehicles(req.vehicle_count)}
           </div>
-          {req.recommendation_reason && (
+          {req.recommendation_reason && req.confirmation_status !== "rejected" && (
             <div className="text-xs text-on-surface-secondary mb-3 leading-snug">
               {capitalize(req.recommendation_reason)}
             </div>

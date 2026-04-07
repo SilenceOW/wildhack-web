@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { fetchJson } from "../api/client";
 import type {
   ConfirmationStatus,
@@ -12,6 +12,13 @@ export interface RequestsFilter {
   execution_status?: ExecutionStatus;
   confirmation_status?: ConfirmationStatus;
   limit?: number;
+}
+
+function invalidateAll(qc: QueryClient, requestId?: string) {
+  qc.invalidateQueries({ queryKey: ["transport-requests"] });
+  qc.invalidateQueries({ queryKey: ["dashboard"] });
+  qc.invalidateQueries({ queryKey: ["warehouse"] });
+  if (requestId) qc.invalidateQueries({ queryKey: ["transport-request", requestId] });
 }
 
 export function useTransportRequests(filter: RequestsFilter = {}) {
@@ -36,10 +43,7 @@ export function useCreateRequest() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["transport-requests"] });
-      qc.invalidateQueries({ queryKey: ["dashboard"] });
-    },
+    onSuccess: () => invalidateAll(qc),
   });
 }
 
@@ -48,11 +52,7 @@ export function useConfirmRequest() {
   return useMutation({
     mutationFn: (id: string) =>
       fetchJson<TransportRequestDetail>(`/transport-requests/${id}/confirm`, { method: "POST" }),
-    onSuccess: (_, id) => {
-      qc.invalidateQueries({ queryKey: ["transport-requests"] });
-      qc.invalidateQueries({ queryKey: ["transport-request", id] });
-      qc.invalidateQueries({ queryKey: ["dashboard"] });
-    },
+    onSuccess: (_, id) => invalidateAll(qc, id),
   });
 }
 
@@ -61,10 +61,7 @@ export function useRejectRequest() {
   return useMutation({
     mutationFn: (id: string) =>
       fetchJson<TransportRequestDetail>(`/transport-requests/${id}/reject`, { method: "POST" }),
-    onSuccess: (_, id) => {
-      qc.invalidateQueries({ queryKey: ["transport-requests"] });
-      qc.invalidateQueries({ queryKey: ["transport-request", id] });
-    },
+    onSuccess: (_, id) => invalidateAll(qc, id),
   });
 }
 
@@ -85,10 +82,7 @@ export function usePatchRequestFields() {
         body: JSON.stringify(body),
       });
     },
-    onSuccess: (_, args) => {
-      qc.invalidateQueries({ queryKey: ["transport-requests"] });
-      qc.invalidateQueries({ queryKey: ["transport-request", args.id] });
-    },
+    onSuccess: (_, args) => invalidateAll(qc, args.id),
   });
 }
 
@@ -97,9 +91,6 @@ export function useBatchAuto() {
   return useMutation({
     mutationFn: () =>
       fetchJson<TransportRequestRow[]>("/transport-requests/batch-auto", { method: "POST" }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["transport-requests"] });
-      qc.invalidateQueries({ queryKey: ["dashboard"] });
-    },
+    onSuccess: () => invalidateAll(qc),
   });
 }

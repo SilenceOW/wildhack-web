@@ -143,20 +143,22 @@ function Row({
 
 function Legend() {
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-6 pt-4 border-t border-surface text-xs text-on-surface-secondary">
-      <span className="font-medium text-on-surface">Состояния ячеек:</span>
-      <LegendDot className="bg-surface-hover" label="Свободно — в этот час доком никто не пользуется" />
-      <LegendDot className="bg-primary" label="Авто-предложение — система рекомендует поставить машину, ждёт подтверждения" />
-      <LegendDot className="bg-on-surface-secondary" label="Подтверждено — заявка зафиксирована, машина приедет" />
-      <LegendDot className="bg-primary/20 border-2 border-primary" label="Рекомендация — система предлагает использовать слот, ничего ещё не создано" />
+    <div className="mt-6 pt-4 border-t border-surface text-xs text-on-surface-secondary">
+      <div className="font-medium text-on-surface mb-3">Состояния ячеек</div>
+      <div className="flex flex-col gap-2">
+        <LegendDot className="bg-surface-hover" label="Свободно — в этот час доком никто не пользуется" />
+        <LegendDot className="bg-primary" label="Авто-предложение — система рекомендует поставить машину, ждёт подтверждения" />
+        <LegendDot className="bg-on-surface-secondary" label="Подтверждено — заявка зафиксирована, машина приедет" />
+        <LegendDot className="bg-primary/20 border-2 border-primary" label="Рекомендация — система предлагает использовать слот, ничего ещё не создано" />
+      </div>
     </div>
   );
 }
 
 function LegendDot({ className, label }: { className: string; label: string }) {
   return (
-    <span className="flex items-center gap-2">
-      <span className={`inline-block w-6 h-3 rounded-full ${className}`} />
+    <span className="flex items-center gap-3">
+      <span className={`inline-block w-7 h-3.5 rounded-full ${className} flex-shrink-0`} />
       <span>{label}</span>
     </span>
   );
