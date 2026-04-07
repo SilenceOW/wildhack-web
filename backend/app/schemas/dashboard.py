@@ -17,7 +17,7 @@ class WarehouseRow(BaseModel):
     required_vehicles: int
     ordered_vehicles: int
     deficit: int
-    risk_slot_start: Optional[datetime]
+    risk_slot_start: Optional[datetime] = None
 
 
 class DashboardInfo(BaseModel):

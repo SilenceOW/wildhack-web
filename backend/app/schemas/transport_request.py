@@ -32,10 +32,10 @@ class TransportRequestRow(BaseModel):
     id: uuid.UUID
     number: int
     warehouse: WarehouseRef
-    dock: Optional[DockRef]
+    dock: Optional[DockRef] = None
     time_slot_start: datetime
     time_slot_end: datetime
-    recommended_vehicles: Optional[int]
+    recommended_vehicles: Optional[int] = None
     vehicle_count: int
     execution_status: ExecutionStatus
     confirmation_status: ConfirmationStatus
@@ -50,14 +50,14 @@ class TransportRequestDetail(BaseModel):
     id: uuid.UUID
     number: int
     warehouse: WarehouseRef
-    dock: Optional[DockRef]
+    dock: Optional[DockRef] = None
     time_slot_start: datetime
     time_slot_end: datetime
     vehicle_count: int
-    recommended_vehicles: Optional[int]
-    recommended_dock: Optional[DockRef]
-    recommended_slot_start: Optional[datetime]
-    recommendation_reason: Optional[str]
+    recommended_vehicles: Optional[int] = None
+    recommended_dock: Optional[DockRef] = None
+    recommended_slot_start: Optional[datetime] = None
+    recommendation_reason: Optional[str] = None
     execution_status: ExecutionStatus
     confirmation_status: ConfirmationStatus
     source: RequestSource
