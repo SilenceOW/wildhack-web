@@ -15,4 +15,3 @@ from app.schemas.transport_request import (
     WarehouseRef,
 )
 from app.schemas.transport_request_event import TransportRequestEventOut
-from app.schemas.warehouse import WarehouseDetail, WarehouseOut
