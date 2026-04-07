@@ -1,89 +1,90 @@
-export interface Warehouse {
+export type Priority = "high" | "medium" | "low";
+export type ExecutionStatus =
+  | "pending" | "scheduled" | "in_progress" | "completing" | "completed";
+export type ConfirmationStatus = "pending" | "confirmed" | "rejected";
+export type RequestSource = "auto" | "auto_edited" | "manual";
+export type CellState = "free" | "occupied" | "planned" | "recommended";
+export type EventType =
+  | "created" | "recommended" | "field_changed" | "comment_added"
+  | "confirmed" | "rejected" | "scheduled" | "started" | "completed";
+export type EventActor = "system" | "dispatcher";
+
+export interface WarehouseRef { id: string; name: string; }
+export interface DockRef { id: string; name: string; }
+
+export interface DashboardInfo {
+  warehouses_count: number;
+  total_required_vehicles: number;
+  pending_confirmation_count: number;
+}
+
+export interface WarehouseRow {
   id: string;
   name: string;
-  capacity: number;
-  current_load: number;
-  created_at: string;
-}
-
-export interface WarehouseDetail extends Warehouse {
-  dock_count: number;
-  active_requests: number;
-  load_percent: number;
-  predicted_vehicles: number;
-  confirmed_vehicles: number;
+  priority: Priority;
+  predicted_volume: number;
+  required_vehicles: number;
+  ordered_vehicles: number;
   deficit: number;
-}
-
-export interface Dock {
-  id: string;
-  name: string;
-  is_active: boolean;
-  schedules: DockSchedule[];
-}
-
-export interface DockSchedule {
-  id: string;
-  time_slot_start: string;
-  time_slot_end: string;
-  status: string;
-}
-
-export interface TransportRequest {
-  id: string;
-  warehouse_id: string;
-  dock_id: string | null;
-  time_slot_start: string;
-  time_slot_end: string;
-  vehicle_count: number;
-  status: "auto_created" | "confirmed" | "rejected" | "completed";
-  author: "system" | "manual";
-  created_at: string;
-  updated_at: string;
-}
-
-export interface WarehouseSummary {
-  warehouse_id: string;
-  warehouse_name: string;
-  capacity: number;
-  current_load: number;
-  load_percent: number;
-  predicted_vehicles_needed: number;
-  confirmed_vehicles: number;
-  deficit: number;
-  is_overflow_risk: boolean;
-  is_deficit_alert: boolean;
+  risk_slot_start: string | null;
 }
 
 export interface DashboardOverview {
-  warehouses: WarehouseSummary[];
-  total_warehouses: number;
-  alerts_count: number;
+  info: DashboardInfo;
+  warehouses: WarehouseRow[];
 }
 
-export interface DeviationItem {
-  warehouse_id: string;
-  warehouse_name: string;
-  route_id: number;
-  timestamp: string;
-  predicted_volume: number;
-  actual_volume: number;
-  deviation_percent: number;
-}
-
-export interface Forecast {
+export interface TransportRequestRow {
   id: string;
-  route_id: number;
-  timestamp: string;
-  predicted_volume: number;
-  model_version: string;
+  number: number;
+  warehouse: WarehouseRef;
+  dock: DockRef | null;
+  time_slot_start: string;
+  time_slot_end: string;
+  recommended_vehicles: number | null;
+  vehicle_count: number;
+  execution_status: ExecutionStatus;
+  confirmation_status: ConfirmationStatus;
+  source: RequestSource;
   created_at: string;
 }
 
-export interface AppConfig {
-  truck_capacity: number;
-  forecast_interval_minutes: number;
-  planning_horizon_hours: number;
-  overflow_threshold_percent: number;
-  deficit_alert_threshold: number;
+export interface TransportRequestEvent {
+  id: string;
+  created_at: string;
+  event_type: EventType;
+  actor: EventActor;
+  payload: Record<string, unknown>;
+}
+
+export interface TransportRequestDetail extends TransportRequestRow {
+  recommended_dock: DockRef | null;
+  recommended_slot_start: string | null;
+  recommendation_reason: string | null;
+  events: TransportRequestEvent[];
+}
+
+export interface DockGridCell {
+  hour: number;
+  state: CellState;
+  request_id: string | null;
+}
+
+export interface DockGridDock {
+  id: string;
+  name: string;
+  cells: DockGridCell[];
+}
+
+export interface DockGridInfo {
+  busy_docks: number;
+  total_docks: number;
+  deficit: number;
+  pending_count: number;
+}
+
+export interface DockGridResponse {
+  warehouse: { id: string; name: string };
+  info: DockGridInfo;
+  docks: DockGridDock[];
 }
