@@ -11,7 +11,7 @@ from app.models import Warehouse, Dock, Route, ShipmentFact
 
 
 DATASET_PATH = "/app/hack_data/датасеты/train_team_track.parquet"
-DOCKS_PER_WAREHOUSE = 4
+DOCKS_PER_WAREHOUSE = 6  # подогнано под grid в Figma (12..19 = 8 столбцов × 6 строк)
 BATCH_SIZE = 5000
 WAREHOUSE_CAPACITY = 10000
 
