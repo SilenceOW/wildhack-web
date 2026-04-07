@@ -3,29 +3,43 @@ from __future__ import annotations
 import enum
 import uuid
 from datetime import datetime
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
-from sqlalchemy import Enum, ForeignKey, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import BigInteger, Enum, ForeignKey, Identity, Text, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, UUIDMixin
 
+if TYPE_CHECKING:
+    from app.models.transport_request_event import TransportRequestEvent
 
-class RequestStatus(str, enum.Enum):
-    auto_created = "auto_created"
-    confirmed = "confirmed"
-    rejected = "rejected"
+
+class ExecutionStatus(str, enum.Enum):
+    pending = "pending"
+    scheduled = "scheduled"
+    in_progress = "in_progress"
+    completing = "completing"
     completed = "completed"
 
 
-class RequestAuthor(str, enum.Enum):
-    system = "system"
+class ConfirmationStatus(str, enum.Enum):
+    pending = "pending"
+    confirmed = "confirmed"
+    rejected = "rejected"
+
+
+class RequestSource(str, enum.Enum):
+    auto = "auto"
+    auto_edited = "auto_edited"
     manual = "manual"
 
 
 class TransportRequest(UUIDMixin, Base):
     __tablename__ = "transport_requests"
 
+    number: Mapped[int] = mapped_column(
+        BigInteger, Identity(start=1000), unique=True
+    )
     warehouse_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("warehouses.id"))
     dock_id: Mapped[Optional[uuid.UUID]] = mapped_column(
         ForeignKey("docks.id"), nullable=True
@@ -33,13 +47,34 @@ class TransportRequest(UUIDMixin, Base):
     time_slot_start: Mapped[datetime]
     time_slot_end: Mapped[datetime]
     vehicle_count: Mapped[int]
-    status: Mapped[RequestStatus] = mapped_column(
-        Enum(RequestStatus), default=RequestStatus.auto_created
+
+    execution_status: Mapped[ExecutionStatus] = mapped_column(
+        Enum(ExecutionStatus, name="execution_status"),
+        default=ExecutionStatus.pending,
     )
-    author: Mapped[RequestAuthor] = mapped_column(
-        Enum(RequestAuthor), default=RequestAuthor.system
+    confirmation_status: Mapped[ConfirmationStatus] = mapped_column(
+        Enum(ConfirmationStatus, name="confirmation_status"),
+        default=ConfirmationStatus.pending,
     )
+    source: Mapped[RequestSource] = mapped_column(
+        Enum(RequestSource, name="request_source"),
+        default=RequestSource.manual,
+    )
+
+    recommended_vehicles: Mapped[Optional[int]] = mapped_column(nullable=True)
+    recommended_dock_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        ForeignKey("docks.id"), nullable=True
+    )
+    recommended_slot_start: Mapped[Optional[datetime]] = mapped_column(nullable=True)
+    recommendation_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         server_default=func.now(), onupdate=func.now()
+    )
+
+    events: Mapped[list[TransportRequestEvent]] = relationship(
+        back_populates="request",
+        order_by="TransportRequestEvent.created_at",
+        cascade="all, delete-orphan",
     )

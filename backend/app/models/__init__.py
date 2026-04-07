@@ -4,9 +4,15 @@ from app.models.forecast import Forecast
 from app.models.route import Route
 from app.models.shipment_fact import ShipmentFact
 from app.models.transport_request import (
-    RequestAuthor,
-    RequestStatus,
+    ConfirmationStatus,
+    ExecutionStatus,
+    RequestSource,
     TransportRequest,
+)
+from app.models.transport_request_event import (
+    EventActor,
+    EventType,
+    TransportRequestEvent,
 )
 from app.models.warehouse import Warehouse
 
@@ -17,7 +23,11 @@ __all__ = [
     "Route",
     "Forecast",
     "TransportRequest",
-    "RequestStatus",
-    "RequestAuthor",
+    "ExecutionStatus",
+    "ConfirmationStatus",
+    "RequestSource",
+    "TransportRequestEvent",
+    "EventType",
+    "EventActor",
     "ShipmentFact",
 ]
