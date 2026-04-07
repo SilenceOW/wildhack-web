@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import InfoCard from "../components/ui/InfoCard";
-import Sheet, { SheetColumn } from "../components/ui/Sheet";
+import Sheet, { type SheetColumn } from "../components/ui/Sheet";
 import {
   ConfirmationStatusText,
   ExecutionStatusText,

@@ -2,7 +2,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import InfoCard from "../components/ui/InfoCard";
-import Sheet, { SheetColumn } from "../components/ui/Sheet";
+import Sheet, { type SheetColumn } from "../components/ui/Sheet";
 import PriorityPill from "../components/ui/PriorityPill";
 import CreateRequestButton from "../components/ui/CreateRequestButton";
 import ArrowButton from "../components/ui/ArrowButton";
