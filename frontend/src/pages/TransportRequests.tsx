@@ -1,9 +1,135 @@
 // frontend/src/pages/TransportRequests.tsx
+import { useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
+import InfoCard from "../components/ui/InfoCard";
+import Sheet, { SheetColumn } from "../components/ui/Sheet";
+import {
+  ConfirmationStatusText,
+  ExecutionStatusText,
+} from "../components/ui/StatusText";
+import SourcePill from "../components/ui/SourcePill";
+import ArrowButton from "../components/ui/ArrowButton";
+import RequestOverlay from "../components/overlay/RequestOverlay";
+import {
+  useBatchAuto,
+  useTransportRequests,
+} from "../hooks/useTransportRequests";
+import { useDashboardOverview } from "../hooks/useDashboard";
+import type { ConfirmationStatus, TransportRequestRow } from "../api/types";
+
 export default function TransportRequests() {
+  const [params, setParams] = useSearchParams();
+  const warehouseFilter = params.get("warehouse_id") ?? undefined;
+  const confFilter = (params.get("confirmation_status") as ConfirmationStatus | null) ?? undefined;
+  const overlayId = params.get("request");
+
+  const { data: rows, isLoading } = useTransportRequests({
+    warehouse_id: warehouseFilter,
+    confirmation_status: confFilter,
+    limit: 200,
+  });
+  const { data: overview } = useDashboardOverview();
+  const batchMut = useBatchAuto();
+
+  const pending = useMemo(
+    () => (rows ?? []).filter((r) => r.confirmation_status === "pending").length,
+    [rows]
+  );
+  const totalDeficit = overview?.info.total_required_vehicles ?? 0;
+
+  function closeOverlay() {
+    const next = new URLSearchParams(params);
+    next.delete("request");
+    setParams(next);
+  }
+
+  function openOverlay(id: string) {
+    const next = new URLSearchParams(params);
+    next.set("request", id);
+    setParams(next);
+  }
+
+  const columns: SheetColumn<TransportRequestRow>[] = [
+    { key: "number", header: "Номер", width: "0.8fr", render: (r) => `#${r.number}` },
+    { key: "warehouse", header: "Склад", width: "1.2fr", render: (r) => r.warehouse.name },
+    { key: "dock", header: "Док", width: "0.6fr", render: (r) => r.dock?.name?.replace(/^Док\s*/, "") ?? "—" },
+    {
+      key: "slot",
+      header: "Слот",
+      width: "1.3fr",
+      render: (r) => `${fmtTime(r.time_slot_start)}–${fmtTime(r.time_slot_end)}`,
+    },
+    {
+      key: "recommended",
+      header: "Рекомендовано",
+      width: "1fr",
+      render: (r) => r.recommended_vehicles ?? "—",
+    },
+    { key: "ordered", header: "Заказано", width: "1fr", render: (r) => r.vehicle_count },
+    {
+      key: "execution",
+      header: "Статус",
+      width: "1.2fr",
+      render: (r) => <ExecutionStatusText status={r.execution_status} />,
+    },
+    {
+      key: "source",
+      header: "Источник",
+      width: "0.9fr",
+      render: (r) => <SourcePill source={r.source} />,
+    },
+    {
+      key: "confirmation",
+      header: "Подтверждение",
+      width: "1.2fr",
+      render: (r) => <ConfirmationStatusText status={r.confirmation_status} />,
+    },
+    {
+      key: "open",
+      header: "",
+      width: "0.5fr",
+      render: (r) => <ArrowButton onClick={() => openOverlay(r.id)} />,
+    },
+  ];
+
   return (
     <div className="px-[100px] pt-20 pb-12">
-      <h1 className="headline-1">Заявки</h1>
-      <p className="text-on-surface-secondary mt-4">Заглушка — реализация в Task 20.</p>
+      <h1 className="headline-1 mb-8">Заявки</h1>
+
+      <div className="grid grid-cols-2 gap-3 mb-6">
+        <InfoCard
+          value={`${pending} ${pending === 1 ? "заявка" : "заявок"}`}
+          label="требует подтверждения"
+          cta={{
+            label: "рассмотреть заявки",
+            onClick: () => {
+              const next = new URLSearchParams(params);
+              next.set("confirmation_status", "pending");
+              setParams(next);
+            },
+          }}
+        />
+        <InfoCard
+          value={`Дефицит — ${totalDeficit}`}
+          label="заявок требуется сформировать"
+          cta={{
+            label: "перейти к формированию",
+            onClick: () => batchMut.mutate(),
+          }}
+        />
+      </div>
+
+      {isLoading ? (
+        <div className="text-on-surface-secondary">Загрузка…</div>
+      ) : (
+        <Sheet columns={columns} rows={rows ?? []} keyExtractor={(r) => r.id} />
+      )}
+
+      {overlayId && <RequestOverlay id={overlayId} onClose={closeOverlay} />}
     </div>
   );
+}
+
+function fmtTime(iso: string) {
+  return new Date(iso).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
 }
