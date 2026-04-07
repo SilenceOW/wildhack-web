@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     planning_horizon_hours: int = 2
     overflow_threshold_percent: int = 85
     deficit_alert_threshold: int = 3
+    status_tick_minutes: int = 5
 
     model_config = {"env_file": ".env"}
 
