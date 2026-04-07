@@ -22,6 +22,7 @@ export default function RequestOverlay({ id, onClose }: Props) {
 
   const [vehicleCount, setVehicleCount] = useState<number | "">("");
   const [, setDockId] = useState<string>("");
+  const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
     if (req) {
@@ -30,38 +31,44 @@ export default function RequestOverlay({ id, onClose }: Props) {
     }
   }, [req]);
 
+  function startClose() {
+    setLeaving(true);
+    setTimeout(onClose, 300);
+  }
+
   useEffect(() => {
     function onEsc(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") startClose();
     }
     window.addEventListener("keydown", onEsc);
     return () => window.removeEventListener("keydown", onEsc);
-  }, [onClose]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function handleConfirm() {
     if (!req) return;
     if (vehicleCount !== "" && vehicleCount !== req.vehicle_count) {
       patchMut.mutate(
         { id: req.id, vehicle_count: Number(vehicleCount) },
-        { onSuccess: () => confirmMut.mutate(req.id, { onSuccess: onClose }) }
+        { onSuccess: () => confirmMut.mutate(req.id, { onSuccess: startClose }) }
       );
     } else {
-      confirmMut.mutate(req.id, { onSuccess: onClose });
+      confirmMut.mutate(req.id, { onSuccess: startClose });
     }
   }
 
   function handleReject() {
     if (!req) return;
-    rejectMut.mutate(req.id, { onSuccess: onClose });
+    rejectMut.mutate(req.id, { onSuccess: startClose });
   }
 
   return (
     <div
-      className="fixed inset-0 bg-black/30 flex items-center justify-center z-50"
-      onClick={onClose}
+      className={`fixed inset-0 bg-black/30 flex items-center justify-center z-50 ${leaving ? "overlay-backdrop-leave" : "overlay-backdrop-enter"}`}
+      onClick={startClose}
     >
       <div
-        className="bg-surface-container rounded-2xl w-[870px] max-h-[90vh] overflow-y-auto p-7"
+        className={`bg-surface-container rounded-2xl w-[870px] max-h-[90vh] overflow-y-auto p-7 ${leaving ? "overlay-card-leave" : "overlay-card-enter"}`}
         onClick={(e) => e.stopPropagation()}
       >
         {!req ? (
@@ -70,7 +77,7 @@ export default function RequestOverlay({ id, onClose }: Props) {
           <>
             <div className="flex items-center gap-3 mb-6">
               <button
-                onClick={onClose}
+                onClick={startClose}
                 className="w-9 h-9 bg-primary text-on-primary rounded-[10px] flex items-center justify-center"
               >
                 <ArrowLeft size={16} weight="bold" />
@@ -79,7 +86,7 @@ export default function RequestOverlay({ id, onClose }: Props) {
               <span className="ml-2 bg-surface text-on-surface-secondary text-xs px-3 py-1 rounded-lg">
                 {confirmStatusLabel(req.confirmation_status)}
               </span>
-              <button onClick={onClose} className="ml-auto text-on-surface-secondary hover:text-on-surface">
+              <button onClick={startClose} className="ml-auto text-on-surface-secondary hover:text-on-surface">
                 <X size={20} />
               </button>
             </div>

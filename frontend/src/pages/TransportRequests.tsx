@@ -49,40 +49,76 @@ export default function TransportRequests() {
     setParams(next);
   }
 
+  const EXEC_RANK: Record<string, number> = {
+    pending: 0, scheduled: 1, in_progress: 2, completing: 3, completed: 4,
+  };
+  const CONF_RANK: Record<string, number> = {
+    pending: 0, confirmed: 1, rejected: 2,
+  };
+
   const columns: SheetColumn<TransportRequestRow>[] = [
-    { key: "number", header: "Номер", width: "0.8fr", render: (r) => `#${r.number}` },
-    { key: "warehouse", header: "Склад", width: "1.2fr", render: (r) => r.warehouse.name },
-    { key: "dock", header: "Док", width: "0.6fr", render: (r) => r.dock?.name?.replace(/^Док\s*/, "") ?? "—" },
+    {
+      key: "number",
+      header: "Номер",
+      width: "0.8fr",
+      render: (r) => `#${r.number}`,
+      sortValue: (r) => r.number,
+    },
+    {
+      key: "warehouse",
+      header: "Склад",
+      width: "1.2fr",
+      render: (r) => r.warehouse.name,
+      sortValue: (r) => r.warehouse.name,
+    },
+    {
+      key: "dock",
+      header: "Док",
+      width: "0.6fr",
+      render: (r) => r.dock?.name?.replace(/^Док\s*/, "") ?? "—",
+      sortValue: (r) => r.dock?.name ?? null,
+    },
     {
       key: "slot",
       header: "Слот",
       width: "1.3fr",
       render: (r) => `${fmtTime(r.time_slot_start)}–${fmtTime(r.time_slot_end)}`,
+      sortValue: (r) => r.time_slot_start,
     },
     {
       key: "recommended",
       header: "Рекомендовано",
       width: "1fr",
       render: (r) => r.recommended_vehicles ?? "—",
+      sortValue: (r) => r.recommended_vehicles ?? null,
     },
-    { key: "ordered", header: "Заказано", width: "1fr", render: (r) => r.vehicle_count },
+    {
+      key: "ordered",
+      header: "Заказано",
+      width: "1fr",
+      render: (r) => r.vehicle_count,
+      sortValue: (r) => r.vehicle_count,
+    },
     {
       key: "execution",
       header: "Статус",
       width: "1.2fr",
       render: (r) => <ExecutionStatusText status={r.execution_status} />,
+      sortValue: (r) => EXEC_RANK[r.execution_status] ?? 99,
     },
     {
       key: "source",
       header: "Источник",
       width: "0.9fr",
       render: (r) => <SourcePill source={r.source} />,
+      sortValue: (r) => r.source,
     },
     {
       key: "confirmation",
       header: "Подтверждение",
       width: "1.2fr",
       render: (r) => <ConfirmationStatusText status={r.confirmation_status} />,
+      sortValue: (r) => CONF_RANK[r.confirmation_status] ?? 99,
     },
     {
       key: "open",
