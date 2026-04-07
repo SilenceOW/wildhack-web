@@ -3,7 +3,6 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from app.database import get_db
 from app.models import Dock, TransportRequest, Warehouse, RequestStatus
@@ -81,7 +80,6 @@ async def list_docks(warehouse_id: uuid.UUID, db: AsyncSession = Depends(get_db)
     result = await db.execute(
         select(Dock)
         .where(Dock.warehouse_id == warehouse_id)
-        .options(selectinload(Dock.schedules))
         .order_by(Dock.name)
     )
     return result.scalars().all()

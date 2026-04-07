@@ -4,7 +4,7 @@ from app.schemas.dashboard import (
     DeviationsResponse,
     WarehouseSummary,
 )
-from app.schemas.dock import DockOut, DockScheduleOut
+from app.schemas.dock import DockOut
 from app.schemas.forecast import ForecastOut
 from app.schemas.transport_request import (
     TransportRequestCreate,
