@@ -9,7 +9,6 @@ import {
 } from "../components/ui/StatusText";
 import SourcePill from "../components/ui/SourcePill";
 import ArrowButton from "../components/ui/ArrowButton";
-import RequestOverlay from "../components/overlay/RequestOverlay";
 import {
   useBatchAuto,
   useTransportRequests,
@@ -21,7 +20,6 @@ export default function TransportRequests() {
   const [params, setParams] = useSearchParams();
   const warehouseFilter = params.get("warehouse_id") ?? undefined;
   const confFilter = (params.get("confirmation_status") as ConfirmationStatus | null) ?? undefined;
-  const overlayId = params.get("request");
 
   const { data: rows, isLoading } = useTransportRequests({
     warehouse_id: warehouseFilter,
@@ -36,12 +34,6 @@ export default function TransportRequests() {
     [rows]
   );
   const totalDeficit = overview?.info.total_required_vehicles ?? 0;
-
-  function closeOverlay() {
-    const next = new URLSearchParams(params);
-    next.delete("request");
-    setParams(next);
-  }
 
   function openOverlay(id: string) {
     const next = new URLSearchParams(params);
@@ -160,8 +152,6 @@ export default function TransportRequests() {
       ) : (
         <Sheet columns={columns} rows={rows ?? []} keyExtractor={(r) => r.id} />
       )}
-
-      {overlayId && <RequestOverlay id={overlayId} onClose={closeOverlay} />}
     </div>
   );
 }

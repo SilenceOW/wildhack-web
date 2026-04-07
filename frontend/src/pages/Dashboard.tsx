@@ -1,6 +1,6 @@
 // frontend/src/pages/Dashboard.tsx
 import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import InfoCard from "../components/ui/InfoCard";
 import Sheet, { type SheetColumn } from "../components/ui/Sheet";
 import PriorityPill from "../components/ui/PriorityPill";
@@ -15,10 +15,17 @@ const PRIORITY_RANK: Record<string, number> = { high: 0, medium: 1, low: 2 };
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   const { data, isLoading } = useDashboardOverview();
   const createMut = useCreateRequest();
   const tableRef = useRef<HTMLDivElement>(null);
   const [pendingCreate, setPendingCreate] = useState<WarehouseRow | null>(null);
+
+  function openOverlay(requestId: string) {
+    const next = new URLSearchParams(params);
+    next.set("request", requestId);
+    setParams(next);
+  }
 
   function handleQuickCreate() {
     if (!pendingCreate) return;
@@ -26,7 +33,7 @@ export default function Dashboard() {
     setPendingCreate(null);
     createMut.mutate(
       { warehouse_id: wh.id, vehicle_count: Math.max(wh.deficit, 1) },
-      { onSuccess: (req) => navigate(`/requests?request=${req.id}`) }
+      { onSuccess: (req) => openOverlay(req.id) }
     );
   }
 

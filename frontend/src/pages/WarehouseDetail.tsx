@@ -1,7 +1,9 @@
 // frontend/src/pages/WarehouseDetail.tsx
+import { useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft } from "@phosphor-icons/react";
 import InfoCard from "../components/ui/InfoCard";
+import CellPopup from "../components/overlay/CellPopup";
 import { useWarehouseDockGrid } from "../hooks/useWarehouseDockGrid";
 import type { CellState, DockGridCell } from "../api/types";
 
@@ -9,20 +11,42 @@ const HOURS = [12, 13, 14, 15, 16, 17, 18, 19];
 
 const CELL_BG: Record<CellState, string> = {
   free: "bg-surface-hover",
-  occupied: "bg-surface-container-dark",
+  occupied: "bg-on-surface-secondary",
   planned: "bg-primary",
-  recommended: "bg-surface-hover border border-primary",
+  recommended: "bg-primary/20 border-2 border-primary",
 };
+
+interface SelectedCell {
+  requestId: string;
+  cellState: CellState;
+  position: { top: number; left: number };
+}
 
 export default function WarehouseDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [, setSearchParams] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const { data, isLoading } = useWarehouseDockGrid(id);
+  const [selected, setSelected] = useState<SelectedCell | null>(null);
 
-  function openRequest(requestId: string | null) {
-    if (!requestId) return;
-    navigate(`/requests?request=${requestId}`);
+  function openOverlay(requestId: string) {
+    const next = new URLSearchParams(params);
+    next.set("request", requestId);
+    setParams(next);
+    setSelected(null);
+  }
+
+  function handleCellClick(cell: DockGridCell, ev: React.MouseEvent<HTMLButtonElement>) {
+    if (!cell.request_id) return;
+    const rect = ev.currentTarget.getBoundingClientRect();
+    // Положение popup: чуть ниже и правее центра ячейки
+    const top = rect.bottom + 8;
+    const left = Math.min(window.innerWidth - 280, Math.max(8, rect.left + rect.width / 2 - 130));
+    setSelected({
+      requestId: cell.request_id,
+      cellState: cell.state,
+      position: { top, left },
+    });
   }
 
   return (
@@ -45,11 +69,10 @@ export default function WarehouseDetail() {
         <InfoCard
           value={`${data?.info.deficit ?? 0} машин`}
           label="дефицит техники в ближайший час"
-          cta={{ label: "сформировать заявку", onClick: () => {} }}
         />
         <InfoCard
-          value={`${data?.info.pending_count ?? 0} заявка`}
-          label="требует подтверждения"
+          value={`${data?.info.pending_count ?? 0} ${pluralRequests(data?.info.pending_count ?? 0)}`}
+          label="ожидают подтверждения"
           cta={{ label: "рассмотреть заявки", onClick: () => navigate(`/requests?warehouse_id=${id}`) }}
         />
       </div>
@@ -58,18 +81,37 @@ export default function WarehouseDetail() {
         {isLoading || !data ? (
           <div className="text-on-surface-secondary">Загрузка…</div>
         ) : (
-          <div className="grid gap-3" style={{ gridTemplateColumns: `120px repeat(${HOURS.length}, 1fr)` }}>
-            <div className="text-sm text-on-surface-secondary">Док, время</div>
-            {HOURS.map((h) => (
-              <div key={h} className="text-sm text-on-surface-secondary">{h}:00</div>
-            ))}
+          <>
+            <div className="grid gap-3 items-center" style={{ gridTemplateColumns: `120px repeat(${HOURS.length}, 1fr)` }}>
+              <div className="text-sm text-on-surface-secondary">Док, время</div>
+              {HOURS.map((h) => (
+                <div key={h} className="text-sm text-on-surface-secondary text-center">{h}:00</div>
+              ))}
 
-            {data.docks.map((dock) => (
-              <Row key={dock.id} dockName={dock.name} cells={dock.cells} onCellClick={openRequest} />
-            ))}
-          </div>
+              {data.docks.map((dock) => (
+                <Row
+                  key={dock.id}
+                  dockName={dock.name}
+                  cells={dock.cells}
+                  onCellClick={handleCellClick}
+                />
+              ))}
+            </div>
+
+            <Legend />
+          </>
         )}
       </div>
+
+      {selected && (
+        <CellPopup
+          requestId={selected.requestId}
+          cellState={selected.cellState}
+          position={selected.position}
+          onClose={() => setSelected(null)}
+          onOpenFull={() => openOverlay(selected.requestId)}
+        />
+      )}
     </div>
   );
 }
@@ -81,7 +123,7 @@ function Row({
 }: {
   dockName: string;
   cells: DockGridCell[];
-  onCellClick: (id: string | null) => void;
+  onCellClick: (cell: DockGridCell, ev: React.MouseEvent<HTMLButtonElement>) => void;
 }) {
   return (
     <>
@@ -89,11 +131,51 @@ function Row({
       {cells.map((c) => (
         <button
           key={c.hour}
-          onClick={() => onCellClick(c.request_id)}
-          className={`h-7 rounded-full ${CELL_BG[c.state]} ${c.request_id ? "cursor-pointer hover:opacity-90" : "cursor-default"}`}
+          onClick={(e) => onCellClick(c, e)}
+          className={`h-7 rounded-full ${CELL_BG[c.state]} ${c.request_id ? "cursor-pointer hover:scale-105 transition-transform" : "cursor-default"}`}
           disabled={!c.request_id}
+          title={cellTooltip(c)}
         />
       ))}
     </>
   );
+}
+
+function Legend() {
+  return (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-6 pt-4 border-t border-surface text-xs text-on-surface-secondary">
+      <span className="font-medium text-on-surface">Состояния ячеек:</span>
+      <LegendDot className="bg-surface-hover" label="Свободно — в этот час доком никто не пользуется" />
+      <LegendDot className="bg-primary" label="Авто-предложение — система рекомендует поставить машину, ждёт подтверждения" />
+      <LegendDot className="bg-on-surface-secondary" label="Подтверждено — заявка зафиксирована, машина приедет" />
+      <LegendDot className="bg-primary/20 border-2 border-primary" label="Рекомендация — система предлагает использовать слот, ничего ещё не создано" />
+    </div>
+  );
+}
+
+function LegendDot({ className, label }: { className: string; label: string }) {
+  return (
+    <span className="flex items-center gap-2">
+      <span className={`inline-block w-6 h-3 rounded-full ${className}`} />
+      <span>{label}</span>
+    </span>
+  );
+}
+
+function cellTooltip(c: DockGridCell): string {
+  const map: Record<CellState, string> = {
+    free: "свободно",
+    occupied: "подтверждено",
+    planned: "авто-предложение, ждёт подтверждения",
+    recommended: "рекомендация системы",
+  };
+  return `${c.hour}:00 — ${map[c.state]}`;
+}
+
+function pluralRequests(n: number) {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return "заявка";
+  if ([2, 3, 4].includes(mod10) && ![12, 13, 14].includes(mod100)) return "заявки";
+  return "заявок";
 }
